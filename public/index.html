@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Set – Be the faster one</title>
+<meta name="theme-color" content="#601D49">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🃏%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --plum:#601D49; --rose:#BD5579; --pink:#EA9D9D; --cream:#FFEBB8; --dark:#3a0f2c; --red:#BD5579; --yellow:#FFEBB8; --ink:#fff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; }
+  body { color:var(--ink); font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; user-select:none;
+    background:radial-gradient(ellipse at 50% 35%, #823062 0%, #601D49 55%, #3a0f2c 100%) fixed; }
+  #app { max-width:760px; margin:0 auto; min-height:100dvh; display:flex; flex-direction:column; padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px)); }
+  h1 { margin:6px 0; font-size:26px; } h2 { font-size:17px; margin:14px 0 8px; } .sub { opacity:.8; margin:0 0 12px; }
+  .panel { background:rgba(0,0,0,.32); border:1px solid rgba(255,255,255,.15); border-radius:18px; padding:14px; margin-bottom:12px; backdrop-filter:blur(3px); }
+  input, select { width:100%; padding:13px; font-size:16px; border:0; border-radius:12px; margin-bottom:8px; background:#fff; color:#222; font-family:inherit; }
+  button { font-family:inherit; font-size:16px; font-weight:800; padding:13px 18px; border:0; border-radius:999px; background:var(--red); color:#fff; cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.35); letter-spacing:.3px; }
+  button:active:not(:disabled) { transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.35); }
+  button.sec { background:rgba(255,255,255,.14); box-shadow:none; border:1px solid rgba(255,255,255,.3); }
+  button.blue { background:#7d2e60; border:2px solid var(--pink); } button.yellow { background:var(--cream); color:var(--plum); } button.greenb { background:var(--pink); color:var(--plum); }
+  button:disabled { opacity:.4; cursor:not-allowed; }
+  .big { width:100%; padding:16px; font-size:19px; margin-top:8px; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  .err { color:var(--cream); min-height:20px; font-size:14px; font-weight:700; }
+  .banner { padding:10px 12px; border-radius:12px; background:var(--cream); color:var(--plum); font-weight:800; margin-bottom:10px; text-align:center; }
+
+  /* logo */
+  .logo { display:flex; justify-content:center; margin:18px 0 8px; }
+  .logo div { width:190px; height:128px; background:var(--rose); border:7px solid #fff; border-radius:26px; transform:rotate(-8deg); display:flex; align-items:center; justify-content:center; box-shadow:0 8px 0 rgba(0,0,0,.35); position:relative; overflow:hidden; }
+  .logo div::before { content:""; position:absolute; width:150%; height:80%; background:#fff; border-radius:50%; transform:rotate(-24deg); }
+  .logo span { position:relative; font-size:62px; font-weight:900; color:var(--plum); text-shadow:3px 3px 0 var(--cream); font-style:italic; }
+  .logo.s { margin:8px 0 4px; } .logo.s div { width:112px; height:76px; border-width:5px; border-radius:18px; box-shadow:0 5px 0 rgba(0,0,0,.35); }
+  .logo.s span { font-size:38px; text-shadow:2px 2px 0 var(--cream); }
+  .tag { text-align:center; font-size:22px; font-weight:900; font-style:italic; color:var(--cream); text-shadow:2px 2px 0 rgba(0,0,0,.35); margin:8px 0 12px; }
+  .tagline { font-size:12px; letter-spacing:3px; text-transform:uppercase; opacity:.55; font-weight:800; }
+  .code { font-size:44px; letter-spacing:10px; font-weight:900; text-align:center; color:var(--cream); text-shadow:2px 2px 0 rgba(0,0,0,.4); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { padding:7px 12px; border-radius:999px; background:rgba(255,255,255,.16); font-size:14px; font-weight:700; }
+
+  /* ---- game table ---- */
+  .topbar { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:800; }
+  .topbar .pill { background:rgba(0,0,0,.35); padding:6px 12px; border-radius:999px; font-size:14px; }
+  .topbar button { padding:7px 12px; font-size:13px; box-shadow:none; }
+  .seats { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 14px; margin:12px 0 4px; }
+  .seat { width:88px; text-align:center; font-size:12px; font-weight:800; position:relative; }
+  .avatar { width:50px; height:50px; margin:0 auto 3px; border-radius:50%; background:#fff; color:#222; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; border:4px solid rgba(255,255,255,.5); position:relative; }
+  .seat.done .avatar { border-color:var(--pink); box-shadow:0 0 14px var(--pink); }
+  .seat.called .avatar { border-color:var(--cream); box-shadow:0 0 18px var(--cream); }
+  .seat .st { position:absolute; right:-8px; top:-6px; font-size:16px; }
+  .seat .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .seat .pts { display:inline-block; background:rgba(0,0,0,.4); border-radius:999px; padding:1px 8px; margin-top:2px; }
+  .backs { display:flex; justify-content:center; margin-top:5px; }
+  .back { width:22px; height:32px; border-radius:4px; background:#2a0b1f; border:2px solid #fff; margin-left:-11px; position:relative; overflow:hidden; }
+  .back:first-child { margin-left:0; }
+  .back::after { content:""; position:absolute; inset:22% -30%; background:var(--red); border-radius:50%; transform:rotate(-24deg); }
+  .center { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:150px; gap:10px; }
+  .deck { position:relative; width:84px; height:122px; margin-bottom:22px; }
+  .deck .back { position:absolute; width:84px; height:122px; border-radius:10px; border-width:4px; margin:0; }
+  .deck .back:nth-child(1) { transform:rotate(-7deg); } .deck .back:nth-child(2) { transform:rotate(5deg); }
+  .deck .back::after { inset:26% -30%; }
+  .ring { position:absolute; inset:-26px; border:4px dashed rgba(255,255,255,.35); border-radius:50%; animation:spin 12s linear infinite; }
+  .ring::after { content:"▶"; position:absolute; right:-9px; top:calc(50% - 11px); font-size:20px; color:#fff; opacity:.8; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .seat .flyer { position:absolute; left:50%; top:100px; width:22px; height:32px; margin:-16px 0 0 -11px; opacity:0; animation:flyR .8s ease-in-out both; animation-delay:var(--d); z-index:3; }
+  .seat .flyer.tome { animation-name:flyD; }
+  @keyframes flyR { 0% { opacity:1; } 100% { opacity:0; transform:translateX(104px) rotate(28deg) scale(1.5); } }
+  @keyframes flyD { 0% { opacity:1; } 100% { opacity:0; transform:translateY(330px) scale(2.4); } }
+  .passing .ring { animation-duration:1.6s; }
+  .hc.fly { animation:flyUp .8s ease-in both; animation-delay:var(--pd); }
+  @keyframes flyUp { 0% { transform:translateY(-34px) scale(1.07); opacity:1; } 100% { transform:translateY(-430px) rotate(18deg) scale(.55); opacity:0; } }
+  .msg { font-weight:800; font-size:17px; text-shadow:0 2px 0 rgba(0,0,0,.35); min-height:24px; }
+
+  /* ---- cards ---- */
+  .ucard { --cw:clamp(88px, 25vw, 128px); width:var(--cw); aspect-ratio:2/3; border-radius:12px; background:#fff; padding:calc(var(--cw) * 0.05); position:relative; container-type:inline-size; box-shadow:0 5px 12px rgba(0,0,0,.45); flex:none; }
+  .face { position:relative; width:100%; height:100%; border-radius:9px; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; }
+  .face::before { content:""; position:absolute; width:86%; height:64%; background:#fff; border-radius:50%; transform:rotate(-24deg); top:17%; left:7%; }
+  .c0 .face { background:#601D49; } .c1 .face { background:#BD5579; } .c2 .face { background:#EA9D9D; color:#3a0f2c; } .c3 .face { background:#FFEBB8; color:#3a0f2c; }
+  .face::before { box-shadow:inset 0 0 0 2px rgba(96,29,73,.12); }
+  .art { position:relative; width:46cqw; height:46cqw; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:27cqw; z-index:1; margin-top:-8cqw; }
+  .art.mono { font-size:16cqw; font-weight:900; background:rgba(0,0,0,.08); color:#333; }
+  .art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:50%; border:2px solid #fff; }
+  .badge { position:absolute; right:-3cqw; bottom:-3cqw; font-size:13cqw; }
+  .cn { position:absolute; bottom:5cqw; left:0; right:0; text-align:center; font-weight:900; font-size:13cqw; line-height:1.05; padding:0 4cqw; z-index:1; text-shadow:0 2px 0 rgba(0,0,0,.35); }
+  .c2 .cn, .c3 .cn { text-shadow:none; }
+  .cr { position:absolute; font-size:15cqw; font-weight:900; z-index:1; text-shadow:0 2px 0 rgba(0,0,0,.35); }
+  .c2 .cr, .c3 .cr { text-shadow:none; } .cr.tl { top:4cqw; left:5cqw; } .cr.br { bottom:4cqw; right:5cqw; display:none; }
+
+  .handwrap { padding-top:8px; }
+  .hand { display:flex; justify-content:center; align-items:flex-end; min-height:200px; padding-top:40px; }
+  .hc { margin-left:calc(var(--cw, 100px) * -0.2); transform:translateY(var(--y)) rotate(var(--r)); transition:transform .18s ease; cursor:pointer; }
+  .hc:first-child { margin-left:0; }
+  .hc.sel { transform:translateY(-34px) scale(1.07); z-index:10; }
+  .hc.dim { opacity:.6; cursor:default; }
+  .hc.anim { animation:pop .45s ease both; animation-delay:var(--d); }
+  @keyframes pop { from { transform:translateY(-220px) rotate(0) scale(.5); opacity:0; } }
+  .actions { display:flex; gap:12px; margin-top:6px; }
+  .actions button { flex:1; font-size:20px; padding:16px; }
+  .setbtn:not(:disabled) { animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { transform:scale(1.05); } }
+  .me { text-align:center; font-weight:800; font-size:14px; opacity:.9; margin-bottom:2px; }
+
+  /* tables */
+  table { width:100%; border-collapse:collapse; } td, th { padding:8px 4px; border-bottom:1px solid rgba(255,255,255,.15); text-align:left; }
+  td.num, th.num { text-align:right; } .place { font-size:24px; width:50px; }
+  .mini { display:flex; gap:4px; flex-wrap:wrap; } .mini span { padding:2px 7px; border-radius:6px; color:#fff; font-size:12px; font-weight:800; }
+  .mini .m2, .mini .m3 { color:#3a0f2c; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let S = null, sel = null, prevKey = "", errMsg = "", nm = "", animate = false;
+const T = {};   // countdown targets: cd (me-too), st (online start), nx (next round)
+const $app = document.getElementById("app");
+
+const ART = {
+  Cow:"🐄",Dog:"🐕",Cat:"🐈",Horse:"🐎",Goat:"🐐",Lion:"🦁",Tiger:"🐅",Sheep:"🐑",Deer:"🦌",Fox:"🦊",Bear:"🐻",Zebra:"🦓",
+  Crow:"🐦‍⬛",Parrot:"🦜",Eagle:"🦅",Owl:"🦉",Sparrow:"🐦",Peacock:"🦚",Duck:"🦆",Hen:"🐔",Penguin:"🐧",Flamingo:"🦩",Swan:"🦢",Dove:"🕊️",
+  Rose:"🌹",Lotus:"🪷",Jasmine:"🤍",Lily:"💮",Tulip:"🌷",Orchid:"💐",Daisy:"🌼",Sunflower:"🌻",Marigold:"🏵️",Hibiscus:"🌺",Lavender:"🪻","Cherry Blossom":"🌸",
+  Sedan:"🚗",Taxi:"🚕",SUV:"🚙","Race Car":"🏎️","Police Car":"🚓",Ambulance:"🚑","Fire Truck":"🚒",Pickup:"🛻",Truck:"🚚",Tractor:"🚜",Bus:"🚌",Scooter:"🛵",
+  Apple:"🍎",Mango:"🥭",Banana:"🍌",Grape:"🍇",Orange:"🍊",Pineapple:"🍍",Strawberry:"🍓",Cherry:"🍒",Peach:"🍑",Lemon:"🍋",Watermelon:"🍉",Pear:"🍐",
+};
+// Put your own photos in public/img/<name>.jpg (e.g. mohanlal.jpg, race-car.jpg). A photo replaces the emoji/initials.
+const imgOK = {};
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const cls = s => hash(s) % 4;                       // card colour: red / yellow / green / blue
+const COL = ["#601D49", "#BD5579", "#EA9D9D", "#FFEBB8"];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const initials = c => c.split(" ").map(w => w[0]).filter(x => /[A-Za-z]/.test(x)).slice(0, 2).join("").toUpperCase();
+const me = () => S.players.find(p => p.id === S.you);
+const isHost = () => S && S.host === S.you;
+const medal = p => ({ 1:"🥇", 2:"🥈", 3:"🥉" }[p] || p + ".");
+
+function ucard(c, o = {}) {
+  const emoji = ART[c], mark = emoji || initials(c);
+  const badge = !emoji ? (S.category === "singers" ? "🎤" : "🎬") : "";
+  const img = imgOK[c] === false ? "" :
+    `<img src="/img/${slug(c)}.jpg" alt="" data-n="${esc(c)}" onerror="imgOK[this.dataset.n]=false;this.remove()">`;
+  const style = o.n ? `style="--r:${((o.i - (o.n - 1) / 2) * 7).toFixed(1)}deg;--y:${(Math.pow(o.i - (o.n - 1) / 2, 2) * 3).toFixed(1)}px;--d:${o.i * 0.08}s;--pd:${o.pd || 0}s"` : "";
+  return `<div class="ucard c${cls(c)} ${o.cls || ""}" ${style} ${o.click ? `onclick="${o.click}"` : ""}>
+    <div class="face"><span class="cr tl">${mark}</span>
+    <div class="art ${emoji ? "" : "mono"}">${mark}${img}${badge ? `<span class="badge">${badge}</span>` : ""}</div>
+    <div class="cn">${esc(c)}</div></div></div>`;
+}
+
+socket.on("state", s => {
+  S = s;
+  const key = s.phase + s.roundNo + (s.passRounds || 0);
+  if (key !== prevKey) { sel = null; prevKey = key; animate = true; }
+  T.cd = s.msLeft != null ? Date.now() + s.msLeft : 0;
+  T.st = s.startMs != null ? Date.now() + s.startMs : 0;
+  T.nx = s.nextMs != null ? Date.now() + s.nextMs : 0;
+  errMsg = ""; render();
+});
+socket.on("err", m => { errMsg = m; render(); });
+setInterval(() => {
+  for (const k of ["cd", "st", "nx"]) {
+    const el = document.getElementById(k);
+    if (el && T[k]) el.textContent = Math.max(0, Math.ceil((T[k] - Date.now()) / 1000));
+  }
+}, 250);
+
+function solo() {
+  const b = document.getElementById("bots");
+  socket.emit("playSolo", { name: nm, bots: b ? b.value : 3 }, r => { if (r.error) { errMsg = r.error; render(); } });
+}
+function quick() { socket.emit("quickMatch", { name: nm }, r => { if (r.error) { errMsg = r.error; render(); } }); }
+function leave() { socket.emit("leaveRoom"); S = null; sel = null; prevKey = ""; errMsg = ""; render(); }
+function join(create) {
+  const code = document.getElementById("code") ? document.getElementById("code").value : "";
+  socket.emit(create ? "createRoom" : "joinRoom", { name: nm, code }, r => { if (r.error) { errMsg = r.error; render(); } });
+}
+const pick = i => { if (!me().picked && S.phase === "playing") { sel = i; animate = false; render(); } };
+const pass = () => { if (sel !== null) socket.emit("pickCard", sel); };
+
+const logo = `<div class="logo"><div><span>SET</span></div></div>`;
+const logoS = `<div class="logo s"><div><span>SET</span></div></div>`;
+const seatHTML = p => {
+  const i = S.players.findIndex(x => x.id === p.id), nxt = S.players[(i + 1) % S.players.length];
+  const fly = S.passing ? `<div class="back flyer ${nxt.id === S.you ? "tome" : ""}" style="--d:${(i * 0.15).toFixed(2)}s"></div>` : "";
+  return `<div class="seat ${p.called ? "called" : p.picked ? "done" : ""}">${fly}
+  <div class="avatar" style="background:${COL[hash(p.name) % 4]};color:${hash(p.name) % 4 >= 2 ? "#601D49" : "#fff"}">${p.bot ? "🤖" : esc(p.name[0].toUpperCase())}
+  ${p.called ? '<span class="st">✋</span>' : p.picked ? '<span class="st">✅</span>' : ""}</div>
+  <div class="nm">${esc(p.name)}</div><span class="pts">${p.total} pts</span>
+  <div class="backs"><div class="back"></div><div class="back"></div><div class="back"></div><div class="back"></div></div></div>`;
+};
+const chipHTML = p => `<span class="chip">${p.bot ? "🤖 " : ""}${esc(p.name)}${(p.id === S.host && !S.public) ? " 👑" : ""} · ${p.total}</span>`;
+
+function render() {
+  if (!S) {
+    $app.innerHTML = `${logo}<div class="tag">Be the faster one!</div>
+      <div class="panel"><input id="name" maxlength="16" placeholder="Your name" value="${esc(nm)}" oninput="nm=this.value">
+      <select id="bots"><option value="2">vs 2 computers</option><option value="3" selected>vs 3 computers</option><option value="4">vs 4 computers</option><option value="5">vs 5 computers</option></select>
+      <button class="big" onclick="solo()">🤖 Play with computers</button>
+      <button class="big blue" onclick="quick()">🌍 Play online with anyone</button>
+      <div class="err">${esc(errMsg)}</div></div>
+      <div class="panel"><h2 style="margin-top:0">Play with friends</h2>
+      <button class="big yellow" onclick="join(true)">Create a private room</button>
+      <input id="code" maxlength="4" placeholder="Room code (e.g. KXQM)" style="text-transform:uppercase;margin-top:10px">
+      <button class="big sec" onclick="join(false)">Join with code</button></div>`;
+    return;
+  }
+
+  if (S.phase === "lobby") {
+    const opts = ["random", ...S.categories].map(c =>
+      `<option value="${c}" ${S.category === c ? "selected" : ""}>${c === "random" ? "Random each round" : c[0].toUpperCase() + c.slice(1)}</option>`).join("");
+    const nb = S.players.filter(p => p.bot).length;
+    let body;
+    if (S.public) {
+      body = `<div class="panel"><h2 style="margin-top:0">🌍 Online match</h2>
+        ${S.startMs != null ? `Game starts in <b id="st">15</b>s…` : `Waiting for players… need at least 3 (${S.players.length} here)`}
+        <p class="sub">Players from anywhere can join until the game starts.</p>
+        <button class="sec" onclick="solo()">Play with computers instead</button></div>`;
+    } else if (isHost()) {
+      body = `<div class="panel"><select onchange="socket.emit('setCategory', this.value)">${opts}</select>
+        <div class="row"><button class="sec" ${S.players.length >= 12 ? "disabled" : ""} onclick="socket.emit('addBot')">+ Computer</button>
+        <button class="sec" ${nb ? "" : "disabled"} onclick="socket.emit('removeBot')">− Computer</button></div>
+        <button class="big greenb" ${S.players.length < 3 ? "disabled" : ""} onclick="socket.emit('startGame')">Start game</button>
+        ${S.players.length < 3 ? '<p class="sub">Need at least 3 players (add computers if you are alone).</p>' : ""}</div>`;
+    } else body = `<div class="panel">Waiting for the host to start…</div>`;
+    $app.innerHTML = `${logoS}
+      ${S.public ? "" : `<p class="sub" style="text-align:center">Share this code with your friends</p><div class="panel"><div class="code">${S.code}</div></div>`}
+      <div class="panel"><h2 style="margin-top:0">Players (${S.players.length})</h2><div class="chips">${S.players.map(chipHTML).join("")}</div></div>
+      ${body}<button class="sec" style="width:100%" onclick="leave()">Leave</button>`;
+    return;
+  }
+
+  if (S.phase === "playing" || S.phase === "calling") {
+    const m = me(), calling = S.phase === "calling";
+    const canFirst = S.passRounds >= 1 && S.hand.every(c => c === S.hand[0]);
+    const canSet = S.passing ? false : (calling ? !m.called : canFirst);
+    const myIdx = S.players.findIndex(p => p.id === S.you);
+    const others = S.players.filter(p => p.id !== S.you);
+    let msg;
+    if (errMsg) msg = `<span style="color:#ffd1c9">${esc(errMsg)}</span>`;
+    else if (S.passing) msg = "Passing the cards →";
+    else if (calling) msg = m.called ? "You called! Waiting for the others…" : "Be the faster one, press ME TOO!";
+    else if (m.picked) msg = "Waiting for the others…";
+    else if (sel === null) msg = S.passRounds < 1 ? "Tap a card you don't need" : "Tap a card to pass";
+    else msg = "Press PASS →";
+    const hand = S.hand.map((c, i) => ucard(c, { i, n: S.hand.length, click: `pick(${i})`,
+      pd: myIdx * 0.15,
+      cls: `hc ${sel === i ? "sel" : ""} ${(m.picked || calling) ? "dim" : ""} ${animate ? "anim" : ""} ${(S.passing && sel === i) ? "fly" : ""}` })).join("");
+    animate = false;
+    $app.innerHTML = `<div class="topbar"><span class="pill">Round ${S.roundNo} · ${esc(S.category)}</span>
+        <span><button class="sec" onclick="if(confirm('Leave this game?'))leave()">Leave</button>
+        ${isHost() ? `<button class="sec" onclick="if(confirm('End the whole game now?'))socket.emit('endGame')">End</button>` : ""}</span></div>
+      <div class="seats">${others.map(seatHTML).join("")}</div>
+      <div class="center ${S.passing ? "passing" : ""}">
+        ${calling ? `<div class="banner">✋ ${esc(S.callOrder[0])} called SET! Be the faster one! &nbsp; <span id="cd">10</span>s</div>` : ""}
+        <div class="deck"><div class="ring"></div><div class="back"></div><div class="back"></div><div class="back"></div></div>
+        <div class="msg">${msg}</div>
+        <div class="tagline">Be the faster one</div>
+      </div>
+      <div class="handwrap"><div class="me">You · ${m.total} pts</div>
+        <div class="hand">${hand}</div>
+        <div class="actions">
+          ${calling ? "" : `<button class="yellow" ${(sel === null || m.picked) ? "disabled" : ""} onclick="pass()">PASS</button>`}
+          <button class="setbtn" ${canSet ? "" : "disabled"} onclick="socket.emit('callSet')">${calling ? "ME TOO! ✋" : "SET!"}</button>
+        </div></div>`;
+    return;
+  }
+
+  if (S.phase === "roundEnd") {
+    const res = S.result
+      ? `<table><tr><th>Player</th><th>Cards</th><th class="num">+Pts</th></tr>${S.result.map(r =>
+          `<tr><td>${r.bot ? "🤖 " : ""}${esc(r.name)}${r.called ? " ✋" : ""}</td><td><div class="mini">${r.hand.map(c => `<span class="m${cls(c)}" style="background:${COL[cls(c)]}">${ART[c] || ""} ${esc(c)}</span>`).join("")}</div></td><td class="num">+${r.gain}</td></tr>`).join("")}</table>`
+      : "";
+    const tot = [...S.players].sort((a, b) => b.total - a.total).map(p => `<tr><td>${p.bot ? "🤖 " : ""}${esc(p.name)}</td><td class="num">${p.total}</td></tr>`).join("");
+    $app.innerHTML = `${logoS}<h1 style="text-align:center">Round ${S.roundNo} finished</h1>
+      ${S.notice ? `<div class="banner">${esc(S.notice)}</div>` : ""}
+      ${res ? `<div class="panel">${res}</div>` : ""}
+      <div class="panel"><h2 style="margin-top:0">Total score</h2><table>${tot}</table></div>
+      ${S.nextMs != null ? `<div class="panel">Next round starts in <b id="nx">12</b>s… ${S.players.length < 3 ? "(waiting for more players)" : ""}</div>` : ""}
+      ${isHost()
+        ? `<div class="row"><button class="greenb" ${S.players.length < 3 ? "disabled" : ""} onclick="socket.emit('nextRound')">Next round</button>
+           <button class="sec" onclick="socket.emit('endGame')">End game</button></div>`
+        : (S.public ? "" : `<div class="panel">Waiting for the host…</div>`)}
+      <button class="sec" style="width:100%;margin-top:10px" onclick="leave()">Leave</button>`;
+    return;
+  }
+
+  if (S.phase === "ended") {
+    $app.innerHTML = `${logoS}<h1 style="text-align:center">🏆 Final results</h1><p class="sub" style="text-align:center">After ${S.roundNo} round${S.roundNo === 1 ? "" : "s"}</p>
+      <div class="panel"><table>${S.final.map(r =>
+        `<tr><td class="place">${medal(r.place)}</td><td><b>${esc(r.name)}</b></td><td class="num">${r.total} pts</td></tr>`).join("")}</table></div>
+      <button class="big yellow" onclick="leave()">Back to menu</button>`;
+  }
+}
+render();
+</script>
+</body>
+</html>
